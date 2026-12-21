@@ -8,8 +8,8 @@ Built to showcase production-grade Python analytics engineering aligned with the
 ## 1. Problem Statement
 Everyday individuals have transactions scattered across multiple bank accounts, credit cards, and UPI/wallet apps with messy merchant descriptions (`POS*SWIGGY-BLR-88219`), internal self-transfers that double-count spending, failed-payment reversals/refunds, forgotten recurring subscriptions, and silent price hikes. SpendWatch turns raw multi-account exports into an auditable analytical warehouse, surfaces “silent spend leaks,” answers *why* monthly spend changed, and generates an executive-grade monthly brief.
 
-## 2. JD Technology Mapping
-| JD Requirement | SpendWatch Implementation |
+## 2. Technology Mapping
+| Requirement | SpendWatch Implementation |
 | :--- | :--- |
 | **Python OOP & Modular Design** | Abstract base classes (`BaseStatementParser`, `WarehouseRepository`, `MetricCalculator`), Pydantic config/models, type hints, structured logging |
 | **Reusable Internal Library** | Installable `src`-layout package (`pyproject.toml`) imported by CLI, reporting pipeline, tests, and dashboard |
