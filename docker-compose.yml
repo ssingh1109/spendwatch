@@ -1,0 +1,27 @@
+# Optional local Microsoft SQL Server 2022 instance for T-SQL warehouse testing.
+# Usage:
+#   export MSSQL_SA_PASSWORD="YourStrong!Password123"
+#   docker compose up -d
+#   sqlcmd -S localhost,1433 -U sa -P "$MSSQL_SA_PASSWORD" -i sql/tsql/01_schema.sql
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: spendwatch-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-SpendWatch!2026}"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+      - ./sql/tsql:/scripts:ro
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  sqlserver_data:

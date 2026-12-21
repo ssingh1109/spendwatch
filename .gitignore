@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local data & generated outputs (never commit personal statements)
+data/raw/
+data/spendwatch.db
+reports/
+*.env
+.env
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/

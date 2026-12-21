@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>SpendWatch Executive Brief — {{ period }}</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --ink: #162033;
+      --muted: #5c6b82;
+      --border: #e2e8f0;
+      --accent: #1d4ed8;
+      --good: #0f766e;
+      --warn: #b45309;
+      --bad: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 32px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--ink); line-height: 1.5;
+    }
+    .container { max-width: 1040px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; border-bottom: 2px solid var(--accent); padding-bottom: 12px; }
+    header h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+    header .meta { color: var(--muted); font-size: 13px; text-align: right; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .kpi .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .value { font-size: 22px; font-weight: 700; margin-top: 6px; }
+    .kpi .sub { font-size: 12px; margin-top: 4px; color: var(--muted); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 20px; }
+    .card h2 { margin: 0 0 12px 0; font-size: 16px; }
+    ul.brief { margin: 0; padding-left: 18px; }
+    ul.brief li { margin-bottom: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { background: #f1f5f9; font-weight: 600; color: #334155; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; text-transform: uppercase; }
+    .badge.high { background: #fee2e2; color: var(--bad); }
+    .badge.medium { background: #fef3c7; color: var(--warn); }
+    .badge.low { background: #dbeafe; color: var(--accent); }
+    .pos { color: var(--good); font-weight: 600; }
+    .neg { color: var(--bad); font-weight: 600; }
+    footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>SpendWatch — Executive Monthly Brief</h1>
+        <div style="color: var(--muted); font-size: 13px; margin-top: 4px;">Personal Cash-Flow &amp; Silent Spend-Leak Audit</div>
+      </div>
+      <div class="meta">
+        <div><strong>Period:</strong> {{ period }}</div>
+        <div><strong>Brief source:</strong> {{ brief_source }}</div>
+      </div>
+    </header>
+
+    <section class="kpis">
+      <div class="kpi">
+        <div class="label">Total Income</div>
+        <div class="value">{{ sym }}{{ "{:,.0f}".format(kpi.income) }}</div>
+        <div class="sub">Excl. self-transfers</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Net Spending</div>
+        <div class="value">{{ sym }}{{ "{:,.0f}".format(kpi.net_spend) }}</div>
+        <div class="sub">
+          {% if kpi.mom_spend_delta is not none %}
+            MoM: {{ "+" if kpi.mom_spend_delta >= 0 else "" }}{{ sym }}{{ "{:,.0f}".format(kpi.mom_spend_delta) }}
+          {% else %}
+            Baseline month
+          {% endif %}
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="label">Savings Rate</div>
+        <div class="value">{{ "{:.1f}".format(kpi.savings_rate_pct) }}%</div>
+        <div class="sub">Surplus {{ sym }}{{ "{:,.0f}".format(kpi.net_surplus) }}</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Annualized Leak Alert</div>
+        <div class="value" style="color: var(--bad);">{{ sym }}{{ "{:,.0f}".format(kpi.total_annualized_leak_potential) }}</div>
+        <div class="sub">{{ leaks | length }} flagged items</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Key Takeaways</h2>
+      <ul class="brief">
+        {% for bullet in bullets %}
+          <li>{{ bullet }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Flagged Silent Spend Leaks &amp; Anomalies</h2>
+      {% if leaks %}
+      <table>
+        <thead>
+          <tr>
+            <th>Severity</th>
+            <th>Finding</th>
+            <th>Detail</th>
+            <th class="num">Monthly</th>
+            <th class="num">Annualized</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for lk in leaks %}
+          <tr>
+            <td><span class="badge {{ lk.severity }}">{{ lk.severity }}</span></td>
+            <td><strong>{{ lk.title }}</strong></td>
+            <td>{{ lk.detail }}</td>
+            <td class="num">{{ sym }}{{ "{:,.0f}".format(lk.monthly_impact) }}</td>
+            <td class="num"><strong>{{ sym }}{{ "{:,.0f}".format(lk.annualized_impact) }}</strong></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p style="color: var(--muted);">No spend leaks flagged for this period.</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>Category Budget vs Actual ({{ period }})</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th class="num">Actual</th>
+            <th class="num">Budget</th>
+            <th class="num">Variance</th>
+            <th class="num">MoM Delta</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in categories %}
+          <tr>
+            <td>{{ r.category }}</td>
+            <td class="num">{{ sym }}{{ "{:,.0f}".format(r.net_spend) }}</td>
+            <td class="num">{{ sym }}{{ "{:,.0f}".format(r.monthly_budget) }}</td>
+            <td class="num {% if r.budget_variance > 0 %}neg{% else %}pos{% endif %}">
+              {{ "+" if r.budget_variance >= 0 else "" }}{{ sym }}{{ "{:,.0f}".format(r.budget_variance) }}
+            </td>
+            <td class="num">
+              {% if r.mom_delta is not none %}
+                {{ "+" if r.mom_delta >= 0 else "" }}{{ sym }}{{ "{:,.0f}".format(r.mom_delta) }}
+              {% else %}—{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>SCD Type 2 Subscription Price History</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Merchant</th>
+            <th>Account</th>
+            <th class="num">Previous</th>
+            <th class="num">Current</th>
+            <th class="num">Change %</th>
+            <th>Effective From</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in subscriptions %}
+          <tr>
+            <td>{{ s.merchant }}</td>
+            <td>{{ s.account_name }}</td>
+            <td class="num">{% if s.previous_amount is not none %}{{ sym }}{{ "{:,.0f}".format(s.previous_amount) }}{% else %}—{% endif %}</td>
+            <td class="num">{{ sym }}{{ "{:,.0f}".format(s.billing_amount) }}</td>
+            <td class="num {% if s.price_change_pct and s.price_change_pct > 0 %}neg{% endif %}">
+              {% if s.price_change_pct is not none %}{{ "+" if s.price_change_pct >= 0 else "" }}{{ "{:.1f}".format(s.price_change_pct) }}%{% else %}—{% endif %}
+            </td>
+            <td>{{ s.effective_from }}</td>
+            <td>{{ "Current" if s.is_current else "Expired" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <footer>Generated by SpendWatch &bull; Automated HTML Executive Brief &bull; Synthetic Demo Data</footer>
+  </div>
+</body>
+</html>

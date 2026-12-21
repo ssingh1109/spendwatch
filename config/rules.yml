@@ -1,0 +1,117 @@
+# Merchant normalization & categorization rules.
+# Ordered from most specific to most general.
+
+merchants:
+  - pattern: "swiggy\\s*instamart|instamart"
+    canonical: "Swiggy Instamart"
+    category: "Groceries"
+    is_essential: true
+  - pattern: "swiggy"
+    canonical: "Swiggy"
+    category: "Food Delivery"
+    is_essential: false
+  - pattern: "zomato|blinkit"
+    canonical: "Zomato / Blinkit"
+    category: "Food Delivery"
+    is_essential: false
+  - pattern: "zepto"
+    canonical: "Zepto"
+    category: "Groceries"
+    is_essential: true
+  - pattern: "bigbasket|dmart|reliance\\s*fresh"
+    canonical: "Supermarket"
+    category: "Groceries"
+    is_essential: true
+  - pattern: "starbucks|blue\\s*tokai|third\\s*wave|cafe\\s*coffee"
+    canonical: "Cafe"
+    category: "Dining & Coffee"
+    is_essential: false
+  - pattern: "restaurant|bistro|biryani|domino|pizza"
+    canonical: "Restaurants"
+    category: "Dining & Coffee"
+    is_essential: false
+  - pattern: "netflix"
+    canonical: "Netflix"
+    category: "Subscriptions"
+    is_essential: false
+  - pattern: "spotify"
+    canonical: "Spotify"
+    category: "Subscriptions"
+    is_essential: false
+  - pattern: "amazon\\s*prime|prime\\s*video"
+    canonical: "Amazon Prime"
+    category: "Subscriptions"
+    is_essential: false
+  - pattern: "hotstar|disney\\+"
+    canonical: "Disney+ Hotstar"
+    category: "Subscriptions"
+    is_essential: false
+  - pattern: "youtube\\s*premium|google\\*youtube"
+    canonical: "YouTube Premium"
+    category: "Subscriptions"
+    is_essential: false
+  - pattern: "icloud|google\\s*one|dropbox"
+    canonical: "Cloud Storage"
+    category: "Subscriptions"
+    is_essential: true
+  - pattern: "chatgpt|openai|claude|cursor"
+    canonical: "AI Tools"
+    category: "Subscriptions"
+    is_essential: false
+  - pattern: "cult\\.?fit|gold.?s\\s*gym|fitness"
+    canonical: "Cult.fit"
+    category: "Health & Fitness"
+    is_essential: true
+  - pattern: "apollo|pharmeasy|1mg|pharmacy|clinic"
+    canonical: "Pharmacy & Health"
+    category: "Health & Fitness"
+    is_essential: true
+  - pattern: "uber|ola|rapido"
+    canonical: "Ride Hailing"
+    category: "Transport"
+    is_essential: false
+  - pattern: "metro|hmrl|dmrc|irctc|indigo|air\\s*india"
+    canonical: "Transit & Travel"
+    category: "Transport"
+    is_essential: true
+  - pattern: "hpcl|bpcl|indian\\s*oil|shell\\s*fuel"
+    canonical: "Fuel"
+    category: "Transport"
+    is_essential: true
+  - pattern: "act\\s*fibernet|airtel|jio\\s*fiber|jio\\s*postpaid|bescom|tsspdcl|electricity"
+    canonical: "Utilities & Telecom"
+    category: "Utilities"
+    is_essential: true
+  - pattern: "nobroker|rent\\s*pay|house\\s*rent|cred\\s*rent"
+    canonical: "Rent"
+    category: "Housing"
+    is_essential: true
+  - pattern: "amazon|flipkart|myntra|ajio|croma|apple\\s*store"
+    canonical: "Shopping"
+    category: "Shopping"
+    is_essential: false
+  - pattern: "zerodha|groww|kuvera|sip|mutual\\s*fund"
+    canonical: "Investments (SIP)"
+    category: "Investments"
+    is_essential: true
+  - pattern: "salary|payroll|neft\\s*cr\\s*employer"
+    canonical: "Employer Salary"
+    category: "Income"
+    is_essential: true
+  - pattern: "interest\\s*credit|savings\\s*int"
+    canonical: "Bank Interest"
+    category: "Income"
+    is_essential: true
+  - pattern: "cred\\s*cc\\s*bill|cc\\s*bill\\s*pay|self\\s*transfer|own\\s*account|imps\\s*self|neft\\s*self"
+    canonical: "Internal Transfer"
+    category: "Transfer"
+    is_essential: true
+
+overlapping_subscription_groups:
+  Video Streaming:
+    - "Netflix"
+    - "Amazon Prime"
+    - "Disney+ Hotstar"
+  Music & Audio:
+    - "Spotify"
+    - "YouTube Premium"

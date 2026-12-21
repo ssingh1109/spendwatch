@@ -1,0 +1,26 @@
+# Monthly category budgets (INR) & leak-detection thresholds
+
+currency: "INR"
+currency_symbol: "₹"
+
+monthly_budgets:
+  Housing: 24000
+  Utilities: 4500
+  Groceries: 8000
+  Food Delivery: 5000
+  Dining & Coffee: 3500
+  Subscriptions: 2200
+  Transport: 4500
+  Health & Fitness: 3000
+  Shopping: 6000
+
+thresholds:
+  late_night_hour_start: 21          # 21:00+ treated as late-night impulse window
+  duplicate_window_hours: 48         # Same merchant+amount+account within 48h
+  refund_match_window_days: 10       # Match reversal/refund to prior debit
+  transfer_match_window_days: 3      # Pair outgoing & incoming self-transfers
+  subscription_min_occurrences: 3    # Minimum monthly charges to classify recurring
+  subscription_interval_min_days: 24
+  subscription_interval_max_days: 38
+  price_hike_min_pct: 5.0            # Flag >= 5% recurring price increase
+  anomaly_zscore_threshold: 1.8      # Flag category MoM spend spikes
